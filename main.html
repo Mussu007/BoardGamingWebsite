@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thane Board Game Club — A Place for Fun and Friendship</title>
+
+  <!-- Google Fonts: Anton, Cinzel, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealDeep: '#04252a',
+            tealDark: '#031d21',
+            tealMarquee: '#021b1f',
+            tealFrame: '#06323a',
+            goldAccent: '#d4ac3a',
+            goldHover: '#e2bb4a',
+            creamHero: '#eef0a3',
+            diceGreen: '#2eb872',
+          },
+          fontFamily: {
+            anton: ['Anton', 'sans-serif'],
+            cinzel: ['Cinzel', 'serif'],
+            jakarta: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base styling & scrollbar */
+    html, body {
+      background-color: #04252a;
+      color: #f3f7f7;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle radial vignette for depth */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 42%, rgba(10, 62, 70, 0.45) 0%, rgba(4, 37, 42, 0) 70%),
+        #04252a;
+    }
+
+    /* Fanned Board Game Showcase */
+    .fan-stage {
+      position: relative;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .fan-stage {
+        height: 230px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .fan-stage {
+        height: 205px;
+      }
+    }
+
+    .game-card {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      padding: 10px;
+      background-color: #06323a;
+      border: 2px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.52);
+      cursor: pointer;
+      transition:
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease,
+        box-shadow 0.35s ease,
+        filter 0.3s ease;
+      transform-origin: center bottom;
+      will-change: transform;
+    }
+
+    @media (max-width: 1024px) {
+      .game-card {
+        width: 168px;
+        height: 168px;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .game-card {
+        width: 136px;
+        height: 136px;
+        padding: 6px;
+      }
+    }
+
+    .game-card.is-active {
+      border: 3px solid #d4ac3a;
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.65),
+        0 0 28px rgba(212, 172, 58, 0.25);
+    }
+
+    .game-card:not(.is-active):hover {
+      filter: brightness(1.1);
+    }
+
+    .game-card-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+      background: #031d21;
+    }
+
+    .game-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .game-card-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .game-card.is-active:hover .game-card-badge {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Infinite Seamless Marquee */
+    .marquee-wrapper {
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 36s linear infinite;
+    }
+
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-panel {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Custom subtle scrollbars inside modals */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #031d21;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #134a54;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #d4ac3a;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col hero-bg antialiased selection:bg-goldAccent selection:text-tealDeep">
+
+  <!-- ==================== TOP STICKY NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 w-full bg-tealDark/95 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+      <!-- Left: Green Dice Logo + Club Title -->
+      <a href="#" id="logoHomeBtn" class="flex items-center gap-3 group focus:outline-none">
+        <!-- Green Rounded-Square Dice Icon (#2eb872 with 5 dark teal pips) -->
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-diceGreen flex items-center justify-center shadow-md shadow-diceGreen/20 transition-transform duration-300 group-hover:rotate-12 shrink-0">
+          <svg viewBox="0 0 36 36" class="w-full h-full" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#2eb872" />
+            <circle cx="11" cy="11" r="2.7" fill="#031d21" />
+            <circle cx="25" cy="11" r="2.7" fill="#031d21" />
+            <circle cx="18" cy="18" r="2.7" fill="#031d21" />
+            <circle cx="11" cy="25" r="2.7" fill="#031d21" />
+            <circle cx="25" cy="25" r="2.7" fill="#031d21" />
+          </svg>
+        </span>
+        <span class="font-cinzel font-bold text-white text-sm sm:text-base md:text-lg tracking-[0.06em] uppercase leading-tight">
+          THANE BOARD GAME CLUB
+        </span>
+      </a>
+
+      <!-- Right: Search Icon, User Profile Icon, Login Button -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <button
+          id="openSearchBtn"
+          type="button"
+          aria-label="Search games and events"
+          class="p-2.5 rounded-lg text-white/85 hover:text-goldAccent hover:bg-white/5 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7.5" />
+            <path stroke-linecap="round" d="M20 20l-3.8-3.8" />
+          </svg>
+        </button>
+
+        <button
+          id="openProfileBtn"
+          type="button"
+          aria-label="Member Profile"
+          class="p-2.5 rounded-lg text-white/85 hover:text-goldAccent hover:bg-white/5 transition-colors relative"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path stroke-linecap="round" d="M4.5 20.5c1.2-3.8 4.1-5.5 7.5-5.5s6.3 1.7 7.5 5.5" />
+          </svg>
+          <span id="profileDot" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-diceGreen ring-2 ring-tealDark"></span>
+        </button>
+
+        <button
+          id="openLoginBtn"
+          type="button"
+          class="px-4 sm:px-6 py-2 sm:py-2.5 rounded-[5px] bg-goldAccent hover:bg-goldHover active:scale-[0.98] text-tealDeep font-extrabold text-xs sm:text-[13px] tracking-[0.14em] uppercase transition-all shadow-md shadow-black/25"
+        >
+          LOGIN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN HERO SECTION ==================== -->
+  <main class="flex-1 flex flex-col items-center justify-center w-full px-4 sm:px-6 pt-10 sm:pt-14 pb-10 sm:pb-12">
+    <div class="w-full max-w-6xl mx-auto flex flex-col items-center text-center">
+
+      <!-- Eyebrow -->
+      <p class="text-goldAccent font-extrabold text-xs sm:text-[13px] tracking-[0.26em] uppercase mb-4 sm:mb-5">
+        FOR BOARD GAME ADDICTS
+      </p>
+
+      <!-- Giant Condensed Hero Headline -->
+      <h1 class="font-anton uppercase text-creamHero tracking-[0.02em] leading-[0.98] text-[3.4rem] sm:text-[5.2rem] md:text-[6.4rem] lg:text-[7.2rem] drop-shadow-[0_6px_24px_rgba(0,0,0,0.35)]">
+        <span class="block">A PLACE FOR FUN</span>
+        <span class="block">AND FRIENDSHIP</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="mt-5 sm:mt-6 max-w-2xl text-[#c8d8da] text-base sm:text-lg md:text-[1.15rem] font-normal leading-relaxed px-2">
+        Pull up a chair, roll the dice, and join us for a night of board games and good company.
+      </p>
+
+      <!-- ==================== FANNED 7-CARD BOARD GAME SHOWCASE ==================== -->
+      <section aria-label="Featured board games showcase" class="w-full mt-7 sm:mt-10 mb-7 sm:mb-9 relative">
+        <div id="fanStage" class="fan-stage w-full">
+          <!-- Cards rendered dynamically by JavaScript -->
+        </div>
+      </section>
+
+      <!-- ==================== CTA BUTTONS ==================== -->
+      <div class="w-full max-w-xl flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 mt-3 sm:mt-4 px-2">
+        <button
+          id="browseGamesBtn"
+          type="button"
+          class="w-full sm:w-[250px] h-[56px] rounded-[4px] bg-goldAccent hover:bg-goldHover active:scale-[0.98] text-tealDeep font-extrabold text-[13px] sm:text-sm tracking-[0.16em] uppercase transition-all shadow-lg shadow-black/30"
+        >
+          BROWSE GAMES
+        </button>
+
+        <button
+          id="browseEventsBtn"
+          type="button"
+          class="w-full sm:w-[250px] h-[56px] rounded-[4px] bg-[#062e34]/60 hover:bg-[#093d45]/80 active:scale-[0.98] border border-white/[0.28] hover:border-goldAccent/70 text-white font-extrabold text-[13px] sm:text-sm tracking-[0.16em] uppercase transition-all shadow-lg shadow-black/20"
+        >
+          BROWSE EVENTS
+        </button>
+      </div>
+
+      <!-- ==================== MUTED TAGLINE ==================== -->
+      <p class="mt-9 sm:mt-11 text-[#628489] font-bold text-[11px] sm:text-xs tracking-[0.24em] uppercase">
+        TRACK EVERY PLAY &middot; EARN XP &middot; SETTLE THE SCORE
+      </p>
+    </div>
+  </main>
+
+  <!-- ==================== BOTTOM INFINITE SCROLLING GENRE MARQUEE ==================== -->
+  <footer class="w-full mt-auto bg-tealMarquee border-t border-white/[0.12] py-4 sm:py-5">
+    <div class="marquee-wrapper" aria-label="Board game genres">
+      <div id="marqueeTrack" class="marquee-track items-center">
+        <!-- Populated seamlessly with 2 identical loops via JS -->
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL CONTAINER ==================== -->
+  <div
+    id="modalOverlay"
+    class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      id="modalBox"
+      class="w-full max-w-3xl max-h-[88vh] bg-[#042429] border border-white/15 rounded-xl shadow-2xl overflow-hidden flex flex-col modal-panel"
+    >
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-5 sm:px-6 py-4 bg-tealDark border-b border-white/10">
+        <div>
+          <p id="modalEyebrow" class="text-[11px] font-bold uppercase tracking-[0.2em] text-goldAccent">THANE BOARD GAME CLUB</p>
+          <h2 id="modalTitle" class="font-cinzel font-bold text-lg sm:text-xl text-white tracking-wide mt-0.5">Modal Title</h2>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modalBody" class="p-5 sm:p-6 overflow-y-auto custom-scroll flex-1">
+        <!-- Dynamic modal content injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div
+    id="toastContainer"
+    class="fixed bottom-20 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"
+  ></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    /*************************************************************************
+     * 1. DATA: GENRES, FEATURED BOARD GAMES (CUSTOM SVG ART), CLUB LIBRARY & EVENTS
+     *************************************************************************/
+    const GENRES = [
+      'WORKER PLACEMENT',
+      'AREA INFLUENCE',
+      'AUCTION',
+      'CARD DRAFTING',
+      'DECK BUILDING',
+      'DEDUCTION',
+      'I CUT, YOU CHOOSE',
+      'SET COLLECTION',
+      'REAL-TIME',
+      'ROLL TO MOVE',
+      'TILE PLACEMENT',
+    ];
+
+    /**
+     * The 7 hero games in exact screenshot order (Azul centered at index 3),
+     * using the uploaded board game cover images with tailored per-game crops
+     * to remove all white margins cleanly edge-to-edge.
+     */
+    const HERO_GAMES = [
+      {
+        id: 'brass',
+        title: 'Brass: Birmingham',
+        year: 2018,
+        players: '2–4',
+        playtime: '60–120 min',
+        weight: 'Heavy',
+        genres: ['AREA INFLUENCE', 'CARD DRAFTING'],
+        description: 'Build canals, rails, cotton mills, and breweries across Lancashire during the Industrial Revolution.',
+        image: 'image_336800.png',
+        imgStyle: 'object-position: 48% 50%; transform: scale(1.26);',
+      },
+      {
+        id: 'wingspan',
+        title: 'Wingspan',
+        year: 2019,
+        players: '1–5',
+        playtime: '40–70 min',
+        weight: 'Medium',
+        genres: ['CARD DRAFTING', 'SET COLLECTION'],
+        description: 'Attract a vibrant chain of birds to your wildlife preserves in this relaxing engine-building classic.',
+        image: 'image_336f26.png',
+        imgStyle: 'object-position: 51% 50%; transform: scale(1.12);',
+      },
+      {
+        id: 'ticket',
+        title: 'Ticket to Ride',
+        year: 2004,
+        players: '2–5',
+        playtime: '30–60 min',
+        weight: 'Gateway',
+        genres: ['SET COLLECTION', 'CARD DRAFTING'],
+        description: 'Collect matching train cards and claim cross-country railway routes before rival conductors block your path.',
+        image: 'image_336b83.png',
+        imgStyle: 'object-position: 48% 50%; transform: scale(1.26);',
+      },
+      {
+        id: 'azul',
+        title: 'Azul',
+        year: 2017,
+        players: '2–4',
+        playtime: '30–45 min',
+        weight: 'Gateway',
+        genres: ['TILE PLACEMENT', 'SET COLLECTION'],
+        description: 'Draft colorful Portuguese tiles from factory displays to decorate the Royal Palace of Evora with clever pattern scoring.',
+        image: 'image_336bbb.png',
+        imgStyle: 'object-position: 48% 48%; transform: scale(1.28);',
+      },
+      {
+        id: 'magical',
+        title: 'Magical Athlete',
+        year: 2003,
+        players: '2–6',
+        playtime: '20–30 min',
+        weight: 'Party',
+        genres: ['ROLL TO MOVE', 'AUCTION'],
+        description: 'Draft wildly asymmetrical fantasy racers in an auction and unleash chaotic powers on a madcap track.',
+        image: 'image_336ea4.png',
+        imgStyle: 'object-position: 49% 52%; transform: scale(1.10);',
+      },
+      {
+        id: 'flip7',
+        title: 'Flip 7',
+        year: 2024,
+        players: '3–18',
+        playtime: '20 min',
+        weight: 'Party',
+        genres: ['REAL-TIME', 'SET COLLECTION'],
+        description: 'Push your luck flipping numbered cards without busting—collect 7 unique numbers to trigger a massive bonus!',
+        image: 'image_336ee6.png',
+        imgStyle: 'object-position: 50% 47%; transform: scale(1.22);',
+      },
+      {
+        id: 'catan',
+        title: 'Catan',
+        year: 1995,
+        players: '3–4',
+        playtime: '60–90 min',
+        weight: 'Gateway',
+        genres: ['AREA INFLUENCE', 'TILE PLACEMENT'],
+        description: 'Trade brick, lumber, wool, grain, and ore to expand settlements and cities across the hexagonal island of Catan.',
+        image: 'image_3367c2.png',
+        imgStyle: 'object-position: 46% 50%; transform: scale(1.28);',
+      },
+    ];
+
+    /**
+     * Renders a cleanly cropped cover image (with fallback) inside an
+     * overflow-hidden wrapper so white margins are completely trimmed.
+     */
+    function renderGameCover(game) {
+      if (!game.image) {
+        return renderFallbackMiniArt(game.title);
+      }
+      const fallbackUrl = `https://placehold.co/400x400/06323a/eef0a3?text=${encodeURIComponent(game.title)}`;
+      return `
+        <img
+          src="${game.image}"
+          alt="${game.title} board game cover"
+          class="game-cover-img"
+          style="${game.imgStyle || ''}"
+          loading="eager"
+          onerror="this.onerror=null;this.style='object-position:50% 50%;transform:none;';this.src='${fallbackUrl}';"
+        />
+      `;
+    }
+
+    /**
+     * Extra Thane Board Game Club shelf games so all 11 genres have rich matches.
+     */
+    const EXTRA_CLUB_GAMES = [
+      {
+        id: 'dune',
+        title: 'Dune: Imperium',
+        year: 2020,
+        players: '1–4',
+        playtime: '60–120 min',
+        weight: 'Medium-Heavy',
+        genres: ['WORKER PLACEMENT', 'DECK BUILDING', 'AREA INFLUENCE'],
+        description: 'Blend razor-sharp deck building with worker placement to control spice and political alliances on Arrakis.',
+      },
+      {
+        id: 'hanamikoji',
+        title: 'Hanamikoji',
+        year: 2013,
+        players: '2',
+        playtime: '15 min',
+        weight: 'Light',
+        genres: ['I CUT, YOU CHOOSE', 'AREA INFLUENCE'],
+        description: 'A tense 2-player duel of agonizing splits and hidden gifts to win the favor of seven Kyoto artists.',
+      },
+      {
+        id: 'bloodclocktower',
+        title: 'Blood on the Clocktower',
+        year: 2022,
+        players: '5–15',
+        playtime: '45–90 min',
+        weight: 'Social',
+        genres: ['DEDUCTION'],
+        description: 'Thane club’s favorite late-night social deduction epic—every player has a secret role, even after death.',
+      },
+      {
+        id: 'modernart',
+        title: 'Modern Art',
+        year: 1992,
+        players: '3–5',
+        playtime: '45 min',
+        weight: 'Medium',
+        genres: ['AUCTION'],
+        description: 'Master five distinct auction types to buy low, hype artists, and sell masterpieces at peak value.',
+      },
+      {
+        id: 'clank',
+        title: 'Clank! Catacombs',
+        year: 2022,
+        players: '2–4',
+        playtime: '45–90 min',
+        weight: 'Medium',
+        genres: ['DECK BUILDING', 'TILE PLACEMENT'],
+        description: 'Sneak into a tile-built dungeon, snatch dragon treasure, and escape before your noise wakes the beast.',
+      },
+      {
+        id: 'magicmaze',
+        title: 'Magic Maze',
+        year: 2017,
+        players: '1–8',
+        playtime: '15 min',
+        weight: 'Party',
+        genres: ['REAL-TIME', 'TILE PLACEMENT'],
+        description: 'Cooperatively guide four fantasy heroes through a mall in total silence against a frantic sand timer.',
+      },
+      {
+        id: 'viticulture',
+        title: 'Viticulture Essential Edition',
+        year: 2015,
+        players: '1–6',
+        playtime: '45–90 min',
+        weight: 'Medium',
+        genres: ['WORKER PLACEMENT'],
+        description: 'Plant vines, harvest grapes, age fine wines, and fulfill Tuscan orders across summer and winter seasons.',
+      },
+      {
+        id: 'newyorkslice',
+        title: 'Piece o’ Cake',
+        year: 2008,
+        players: '2–5',
+        playtime: '20 min',
+        weight: 'Light',
+        genres: ['I CUT, YOU CHOOSE', 'SET COLLECTION'],
+        description: 'Slice a delicious pie into tempting portions—you cut, your friends pick first, and you take the last slice!',
+      },
+      {
+        id: 'decrypto',
+        title: 'Decrypto',
+        year: 2018,
+        players: '3–8',
+        playtime: '30 min',
+        weight: 'Party',
+        genres: ['DEDUCTION'],
+        description: 'Transmit encrypted clues to your teammates while intercepting and cracking your rivals’ secret codewords.',
+      },
+      {
+        id: 'camelup',
+        title: 'Camel Up (2nd Ed.)',
+        year: 2018,
+        players: '3–8',
+        playtime: '30 min',
+        weight: 'Party',
+        genres: ['ROLL TO MOVE'],
+        description: 'Wager on stacking pyramids of racing camels—plus two crazy camels running backwards around the oasis.',
+      },
+    ];
+
+    const ALL_GAMES = [...HERO_GAMES, ...EXTRA_CLUB_GAMES];
+
+    const UPCOMING_EVENTS = [
+      {
+        id: 'evt-1',
+        title: 'Saturday Tabletop Social',
+        date: 'Sat, Nov 28 · 4:00 PM – 10:00 PM',
+        venue: 'The Walk, Hiranandani Estate, Thane West',
+        spotsLeft: 6,
+        attending: 18,
+        featured: ['Azul', 'Wingspan', 'Flip 7'],
+        rsvped: false,
+      },
+      {
+        id: 'evt-2',
+        title: 'Heavy Euro & Strategy Sunday',
+        date: 'Sun, Nov 29 · 2:00 PM – 8:30 PM',
+        venue: 'Korum Brew & Board Lounge, Thane West',
+        spotsLeft: 3,
+        attending: 13,
+        featured: ['Brass: Birmingham', 'Dune: Imperium', 'Viticulture'],
+        rsvped: false,
+      },
+      {
+        id: 'evt-3',
+        title: 'Midweek Deduction & Party Night',
+        date: 'Wed, Dec 2 · 7:00 PM – 11:00 PM',
+        venue: 'Ghodbunder Road Café Hub, Thane',
+        spotsLeft: 9,
+        attending: 15,
+        featured: ['Blood on the Clocktower', 'Decrypto', 'Magical Athlete'],
+        rsvped: false,
+      },
+    ];
+
+    /*************************************************************************
+     * 2. APPLICATION STATE
+     *************************************************************************/
+    const state = {
+      activeHeroIndex: 3, // Starts on Azul (center card)
+      selectedGenre: 'ALL',
+      user: null, // Simulated member login state
+      loggedPlays: 12,
+      xp: 1480,
+    };
+
+    /*************************************************************************
+     * 3. FANNED 7-CARD CAROUSEL RENDER & INTERACTION
+     *************************************************************************/
+    const fanStage = document.getElementById('fanStage');
+
+    /**
+     * Computes fan transform coordinates for a card at relative offset (-3 to +3)
+     * matching the exact screenshot arc:
+     *   -3: -22deg lowered, -2: -14deg, -1: -6deg, 0: 0deg upright center,
+     *   +1: +6deg, +2: +14deg, +3: +22deg lowered
+     */
+    function getFanStyle(offset) {
+      const vw = window.innerWidth;
+      // Responsive horizontal spacing so cards overlap cleanly on all viewports
+      const stepX = vw < 480 ? 44 : vw < 768 ? 68 : vw < 1024 ? 105 : 132;
+      const absOff = Math.abs(offset);
+
+      const angleMap = { 0: 0, 1: 6, 2: 14, 3: 22 };
+      const yMap = { 0: -8, 1: 4, 2: 16, 3: 34 };
+      const scaleMap = { 0: 1.06, 1: 0.96, 2: 0.92, 3: 0.88 };
+
+      const clampedAbs = Math.min(absOff, 3);
+      const sign = Math.sign(offset);
+      const rotate = sign * angleMap[clampedAbs];
+      const translateX = offset * stepX;
+      const translateY = yMap[clampedAbs];
+      const scale = scaleMap[clampedAbs];
+      const zIndex = 30 - absOff * 5;
+
+      return {
+        transform: `translateX(${translateX}px) translateY(${translateY}px) rotate(${rotate}deg) scale(${scale})`,
+        zIndex,
+      };
+    }
+
+    /**
+     * Computes wrapped shortest offset in [-3, +3] for 7 cards
+     */
+    function getCircularOffset(index, activeIndex, total) {
+      let diff = index - activeIndex;
+      const half = Math.floor(total / 2);
+      if (diff > half) diff -= total;
+      if (diff < -half) diff += total;
+      return diff;
+    }
+
+    function initFanCards() {
+      fanStage.innerHTML = '';
+
+      HERO_GAMES.forEach((game, idx) => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.dataset.index = idx;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `${game.title} — click to inspect`);
+
+        card.innerHTML = `
+          <div class="game-card-inner">
+            ${renderGameCover(game)}
+            <div class="game-card-badge px-2.5 py-1 rounded bg-tealDark/95 border border-goldAccent/70 text-[10px] font-bold uppercase tracking-[0.14em] text-goldAccent whitespace-nowrap shadow-md">
+              View Details
+            </div>
+          </div>
+        `;
+
+        // Click: rotate focus to this card, or open details if already centered
+        card.addEventListener('click', () => {
+          if (state.activeHeroIndex === idx) {
+            openGameDetailModal(game);
+          } else {
+            state.activeHeroIndex = idx;
+            updateFanPositions();
+          }
+        });
+
+        // Keyboard accessibility
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+
+        // Hover lift effect for non-active cards
+        card.addEventListener('mouseenter', () => {
+          if (state.activeHeroIndex !== idx) {
+            const offset = getCircularOffset(idx, state.activeHeroIndex, HERO_GAMES.length);
+            const base = getFanStyle(offset);
+            card.style.transform = `${base.transform} translateY(-10px)`;
+          }
+        });
+
+        card.addEventListener('mouseleave', () => {
+          updateFanPositions();
+        });
+
+        fanStage.appendChild(card);
+      });
+
+      updateFanPositions();
+    }
+
+    function updateFanPositions() {
+      const cards = fanStage.querySelectorAll('.game-card');
+      cards.forEach((card, idx) => {
+        const offset = getCircularOffset(idx, state.activeHeroIndex, HERO_GAMES.length);
+        const { transform, zIndex } = getFanStyle(offset);
+        card.style.transform = transform;
+        card.style.zIndex = zIndex;
+
+        if (idx === state.activeHeroIndex) {
+          card.classList.add('is-active');
+        } else {
+          card.classList.remove('is-active');
+        }
+      });
+    }
+
+    // Re-calculate fan spacing on viewport resize
+    window.addEventListener('resize', updateFanPositions);
+
+    /*************************************************************************
+     * 4. INFINITE BOTTOM GENRE MARQUEE
+     *************************************************************************/
+    function initMarquee() {
+      const track = document.getElementById('marqueeTrack');
+      const starIcon = `
+        <svg class="w-3.5 h-3.5 text-[#a7dce3] mx-6 sm:mx-8 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 1.5L14.6 9.4L22.5 12L14.6 14.6L12 22.5L9.4 14.6L1.5 12L9.4 9.4L12 1.5Z"/>
+        </svg>
+      `;
+
+      const buildLoopHtml = () =>
+        GENRES.map(
+          (genre) => `
+          <button
+            type="button"
+            data-genre="${genre}"
+            class="marquee-genre-btn inline-flex items-center text-goldAccent hover:text-creamHero font-extrabold text-xs sm:text-[13px] tracking-[0.2em] uppercase transition-colors cursor-pointer whitespace-nowrap focus:outline-none"
+          >
+            ${genre}
+          </button>
+          ${starIcon}
+        `
+        ).join('');
+
+      // Duplicate the sequence twice for a seamless -50% infinite loop
+      track.innerHTML = buildLoopHtml() + buildLoopHtml();
+
+      track.querySelectorAll('.marquee-genre-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const genre = btn.dataset.genre;
+          openBrowseGamesModal(genre);
+        });
+      });
+    }
+
+    /*************************************************************************
+     * 5. TOAST NOTIFICATIONS (REPLACES alert())
+     *************************************************************************/
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className =
+        'pointer-events-auto px-4 py-3 rounded-lg bg-tealDark border border-goldAccent/60 text-white text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2.5 modal-panel';
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-diceGreen shrink-0"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    /*************************************************************************
+     * 6. MODAL ENGINE & VIEWS
+     *************************************************************************/
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalEyebrow = document.getElementById('modalEyebrow');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    function openModal({ eyebrow, title, contentHtml, onMount }) {
+      modalEyebrow.textContent = eyebrow;
+      modalTitle.textContent = title;
+      modalBody.innerHTML = contentHtml;
+      modalOverlay.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (typeof onMount === 'function') onMount();
+    }
+
+    function closeModal() {
+      modalOverlay.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalOverlay.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    /* --- A. GAME DETAIL MODAL --- */
+    function openGameDetailModal(game) {
+      openModal({
+        eyebrow: `${game.weight} · ${game.year}`,
+        title: game.title,
+        contentHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+            <div class="sm:col-span-5">
+              <div class="aspect-square rounded-lg p-2.5 bg-tealFrame border-2 border-goldAccent shadow-xl overflow-hidden">
+                <div class="w-full h-full rounded overflow-hidden bg-tealDark">
+                  ${renderGameCover(game)}
+                </div>
+              </div>
+            </div>
+            <div class="sm:col-span-7 flex flex-col gap-4">
+              <p class="text-[#cce0e2] text-sm sm:text-base leading-relaxed">${game.description}</p>
+              <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="p-3 rounded-lg bg-tealDark border border-white/10">
+                  <p class="text-[10px] uppercase tracking-widest text-white/50">Players</p>
+                  <p class="text-sm font-bold text-white mt-1">${game.players}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-tealDark border border-white/10">
+                  <p class="text-[10px] uppercase tracking-widest text-white/50">Playtime</p>
+                  <p class="text-sm font-bold text-white mt-1">${game.playtime}</p>
+                </div>
+                <div class="p-3 rounded-lg bg-tealDark border border-white/10">
+                  <p class="text-[10px] uppercase tracking-widest text-white/50">Weight</p>
+                  <p class="text-sm font-bold text-goldAccent mt-1">${game.weight}</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${game.genres
+                  .map(
+                    (g) => `
+                  <button type="button" data-filter-genre="${g}" class="px-2.5 py-1 rounded bg-white/5 hover:bg-goldAccent/20 border border-goldAccent/40 text-goldAccent text-[11px] font-bold tracking-wider uppercase transition-colors">
+                    ${g}
+                  </button>`
+                  )
+                  .join('')}
+              </div>
+              <div class="pt-2 flex flex-wrap gap-3">
+                <button id="requestTableBtn" type="button" class="flex-1 min-w-[160px] py-3 px-4 rounded bg-goldAccent hover:bg-goldHover text-tealDeep font-extrabold text-xs tracking-[0.14em] uppercase transition-colors">
+                  Request at Next Meetup
+                </button>
+                <button id="logPlayBtn" type="button" class="py-3 px-4 rounded bg-tealDark hover:bg-white/10 border border-white/20 text-white font-bold text-xs tracking-[0.12em] uppercase transition-colors">
+                  + Log Play (+50 XP)
+                </button>
+              </div>
+            </div>
+          </div>
+        `,
+        onMount: () => {
+          document.getElementById('requestTableBtn').addEventListener('click', () => {
+            showToast(`Added "${game.title}" to the Thane Saturday table wishlist!`);
+          });
+          document.getElementById('logPlayBtn').addEventListener('click', () => {
+            state.loggedPlays += 1;
+            state.xp += 50;
+            showToast(`Play logged for ${game.title}! Earned +50 XP (Total: ${state.xp} XP)`);
+          });
+          modalBody.querySelectorAll('[data-filter-genre]').forEach((btn) => {
+            btn.addEventListener('click', () => openBrowseGamesModal(btn.dataset.filterGenre));
+          });
+        },
+      });
+    }
+
+    function renderFallbackMiniArt(title) {
+      return `
+        <div class="w-full h-full bg-gradient-to-br from-[#0a434d] to-[#021b1f] flex flex-col items-center justify-center p-4 text-center border border-white/10">
+          <span class="w-10 h-10 rounded-lg bg-diceGreen/20 border border-diceGreen/50 flex items-center justify-center mb-3 text-diceGreen font-extrabold text-lg">🎲</span>
+          <span class="font-cinzel font-bold text-creamHero text-sm tracking-wider uppercase">${title}</span>
+        </div>
+      `;
+    }
+
+    /* --- B. BROWSE GAMES MODAL (WITH GENRE FILTERING) --- */
+    function openBrowseGamesModal(initialGenre = 'ALL') {
+      state.selectedGenre = initialGenre;
+
+      const renderGamesGrid = (activeGenre) => {
+        const filtered =
+          activeGenre === 'ALL'
+            ? ALL_GAMES
+            : ALL_GAMES.filter((g) => g.genres.includes(activeGenre));
+
+        const grid = document.getElementById('gamesLibraryGrid');
+        const countLabel = document.getElementById('gamesCountLabel');
+        countLabel.textContent = `Showing ${filtered.length} club ${filtered.length === 1 ? 'game' : 'games'}`;
+
+        grid.innerHTML = filtered
+          .map(
+            (game) => `
+          <div class="group p-4 rounded-lg bg-tealDark/90 border border-white/10 hover:border-goldAccent/60 transition-all flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3.5">
+              <div class="w-16 h-16 rounded-md p-1 bg-tealFrame border border-white/15 shrink-0 overflow-hidden">
+                <div class="w-full h-full rounded-sm overflow-hidden bg-tealDark">
+                  ${renderGameCover(game)}
+                </div>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-bold text-white group-hover:text-goldAccent transition-colors text-base leading-snug">${game.title}</h3>
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/5 text-creamHero shrink-0">${game.weight}</span>
+                </div>
+                <p class="text-xs text-white/60 mt-1">${game.players} Players &middot; ${game.playtime}</p>
+                <p class="text-xs text-[#b7ced1] mt-2 leading-relaxed line-clamp-2">${game.description}</p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${game.genres
+                  .map(
+                    (g) => `<span class="text-[10px] font-bold uppercase tracking-wider text-goldAccent/90 bg-goldAccent/10 px-2 py-0.5 rounded">${g}</span>`
+                  )
+                  .join('')}
+              </div>
+              <button
+                type="button"
+                data-open-game="${game.id}"
+                class="text-[11px] font-extrabold uppercase tracking-wider text-white hover:text-goldAccent shrink-0"
+              >
+                Inspect &rarr;
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        grid.querySelectorAll('[data-open-game]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = ALL_GAMES.find((g) => g.id === btn.dataset.openGame);
+            if (found) openGameDetailModal(found);
+          });
+        });
+      };
+
+      const filterPills = ['ALL', ...GENRES]
+        .map((genre) => {
+          const isActive = genre === initialGenre;
+          return `
+            <button
+              type="button"
+              data-genre-pill="${genre}"
+              class="genre-pill px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-[0.12em] transition-all border ${
+                isActive
+                  ? 'bg-goldAccent text-tealDeep border-goldAccent'
+                  : 'bg-tealDark text-white/75 border-white/15 hover:border-goldAccent/60 hover:text-white'
+              }"
+            >
+              ${genre === 'ALL' ? 'ALL GENRES' : genre}
+            </button>
+          `;
+        })
+        .join('');
+
+      openModal({
+        eyebrow: 'CLUB SHELF · 150+ TITLES IN THANE',
+        title: 'Browse Board Games',
+        contentHtml: `
+          <div class="space-y-5">
+            <div class="flex flex-wrap gap-2">
+              ${filterPills}
+            </div>
+            <div class="flex items-center justify-between text-xs text-white/55">
+              <span id="gamesCountLabel"></span>
+              <span>Filter by mechanism or click any title</span>
+            </div>
+            <div id="gamesLibraryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+        `,
+        onMount: () => {
+          renderGamesGrid(initialGenre);
+          modalBody.querySelectorAll('.genre-pill').forEach((pill) => {
+            pill.addEventListener('click', () => {
+              const g = pill.dataset.genrePill;
+              modalBody.querySelectorAll('.genre-pill').forEach((p) => {
+                p.className =
+                  'genre-pill px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-[0.12em] transition-all border bg-tealDark text-white/75 border-white/15 hover:border-goldAccent/60 hover:text-white';
+              });
+              pill.className =
+                'genre-pill px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-[0.12em] transition-all border bg-goldAccent text-tealDeep border-goldAccent';
+              renderGamesGrid(g);
+            });
+          });
+        },
+      });
+    }
+
+    /* --- C. BROWSE EVENTS MODAL --- */
+    function openEventsModal() {
+      const renderEventsList = () => {
+        const container = document.getElementById('eventsListContainer');
+        container.innerHTML = UPCOMING_EVENTS.map(
+          (evt) => `
+          <div class="p-5 rounded-lg bg-tealDark border border-white/10 hover:border-goldAccent/40 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <p class="text-xs font-bold uppercase tracking-[0.16em] text-goldAccent">${evt.date}</p>
+              <h3 class="font-bold text-white text-lg">${evt.title}</h3>
+              <p class="text-xs sm:text-sm text-white/70">${evt.venue}</p>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="text-[11px] text-diceGreen font-semibold">${evt.attending} going &middot; ${evt.spotsLeft} seats left</span>
+                <span class="text-white/25">|</span>
+                <span class="text-[11px] text-white/55">On tables: ${evt.featured.join(', ')}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              data-rsvp-id="${evt.id}"
+              class="px-5 py-2.5 rounded text-xs font-extrabold uppercase tracking-[0.14em] transition-all shrink-0 ${
+                evt.rsvped
+                  ? 'bg-diceGreen/20 border border-diceGreen text-diceGreen'
+                  : 'bg-goldAccent hover:bg-goldHover text-tealDeep'
+              }"
+            >
+              ${evt.rsvped ? '✓ Seat Reserved' : 'RSVP Seat'}
+            </button>
+          </div>
+        `
+        ).join('');
+
+        container.querySelectorAll('[data-rsvp-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const evt = UPCOMING_EVENTS.find((e) => e.id === btn.dataset.rsvpId);
+            if (!evt) return;
+            evt.rsvped = !evt.rsvped;
+            evt.attending += evt.rsvped ? 1 : -1;
+            evt.spotsLeft += evt.rsvped ? -1 : 1;
+            renderEventsList();
+            showToast(
+              evt.rsvped
+                ? `RSVP confirmed for ${evt.title}! See you at the table.`
+                : `RSVP cancelled for ${evt.title}.`
+            );
+          });
+        });
+      };
+
+      openModal({
+        eyebrow: 'THANE WEST · WEEKLY MEETUPS',
+        title: 'Upcoming Board Game Events',
+        contentHtml: `<div id="eventsListContainer" class="space-y-4"></div>`,
+        onMount: renderEventsList,
+      });
+    }
+
+    /* --- D. SEARCH MODAL --- */
+    function openSearchModal() {
+      openModal({
+        eyebrow: 'QUICK FINDER',
+        title: 'Search Games, Genres & Meetups',
+        contentHtml: `
+          <div class="space-y-4">
+            <div class="relative">
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Try 'Azul', 'Deck Building', 'Catan', or 'Hiranandani'..."
+                class="w-full px-4 py-3.5 pl-11 rounded-lg bg-tealDark border border-white/20 focus:border-goldAccent focus:outline-none text-white placeholder-white/40 text-sm"
+              />
+              <svg class="w-5 h-5 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7.5" />
+                <path stroke-linecap="round" d="M20 20l-3.8-3.8" />
+              </svg>
+            </div>
+            <div id="searchResults" class="space-y-2.5 max-h-[46vh] overflow-y-auto custom-scroll"></div>
+          </div>
+        `,
+        onMount: () => {
+          const input = document.getElementById('searchInput');
+          const resultsBox = document.getElementById('searchResults');
+
+          const runSearch = (query) => {
+            const q = query.trim().toLowerCase();
+            const matchedGames = ALL_GAMES.filter(
+              (g) =>
+                g.title.toLowerCase().includes(q) ||
+                g.genres.some((gen) => gen.toLowerCase().includes(q)) ||
+                g.description.toLowerCase().includes(q)
+            );
+            const matchedEvents = UPCOMING_EVENTS.filter(
+              (e) =>
+                e.title.toLowerCase().includes(q) ||
+                e.venue.toLowerCase().includes(q)
+            );
+
+            if (!matchedGames.length && !matchedEvents.length) {
+              resultsBox.innerHTML = `<p class="text-sm text-white/55 py-6 text-center">No matches found for "${query}". Try searching for Azul, Auction, or Saturday.</p>`;
+              return;
+            }
+
+            resultsBox.innerHTML = `
+              ${matchedGames
+                .slice(0, 6)
+                .map(
+                  (g) => `
+                <button type="button" data-search-game="${g.id}" class="w-full text-left p-3.5 rounded-lg bg-tealDark hover:bg-white/5 border border-white/10 hover:border-goldAccent/50 transition-all flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-sm text-white">${g.title}</p>
+                    <p class="text-xs text-goldAccent/85 mt-0.5">${g.genres.join(' · ')}</p>
+                  </div>
+                  <span class="text-xs text-white/50">${g.players}P</span>
+                </button>
+              `
+                )
+                .join('')}
+              ${matchedEvents
+                .map(
+                  (e) => `
+                <button type="button" data-search-event="1" class="w-full text-left p-3.5 rounded-lg bg-tealDark hover:bg-white/5 border border-diceGreen/30 hover:border-diceGreen transition-all flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-sm text-white">${e.title}</p>
+                    <p class="text-xs text-diceGreen mt-0.5">${e.date} · ${e.venue}</p>
+                  </div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded bg-diceGreen/15 text-diceGreen">Event</span>
+                </button>
+              `
+                )
+                .join('')}
+            `;
+
+            resultsBox.querySelectorAll('[data-search-game]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const game = ALL_GAMES.find((g) => g.id === btn.dataset.searchGame);
+                if (game) openGameDetailModal(game);
+              });
+            });
+            resultsBox.querySelectorAll('[data-search-event]').forEach((btn) => {
+              btn.addEventListener('click', openEventsModal);
+            });
+          };
+
+          input.focus();
+          runSearch('');
+          input.addEventListener('input', (e) => runSearch(e.target.value));
+        },
+      });
+    }
+
+    /* --- E. LOGIN / MEMBER PROFILE MODAL --- */
+    function openLoginModal() {
+      if (state.user) {
+        openProfileModal();
+        return;
+      }
+
+      openModal({
+        eyebrow: 'MEMBER ACCESS',
+        title: 'Sign in to Thane Board Game Club',
+        contentHtml: `
+          <form id="loginForm" class="space-y-4 max-w-md mx-auto py-2">
+            <div>
+              <label for="memberEmail" class="block text-xs font-bold uppercase tracking-wider text-white/75 mb-1.5">Email or Club Handle</label>
+              <input id="memberEmail" type="text" required placeholder="arjun@thanebgc.in" class="w-full px-4 py-3 rounded-lg bg-tealDark border border-white/20 focus:border-goldAccent focus:outline-none text-white text-sm" />
+            </div>
+            <div>
+              <label for="memberPass" class="block text-xs font-bold uppercase tracking-wider text-white/75 mb-1.5">Password</label>
+              <input id="memberPass" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-lg bg-tealDark border border-white/20 focus:border-goldAccent focus:outline-none text-white text-sm" />
+            </div>
+            <button type="submit" class="w-full py-3.5 rounded bg-goldAccent hover:bg-goldHover text-tealDeep font-extrabold text-xs tracking-[0.16em] uppercase transition-colors shadow-lg">
+              Enter the Club
+            </button>
+            <p class="text-center text-xs text-white/50 pt-1">
+              Track every play, earn club XP, and RSVP for Thane weekend tables.
+            </p>
+          </form>
+        `,
+        onMount: () => {
+          document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const raw = document.getElementById('memberEmail').value.trim();
+            const handle = raw.includes('@') ? raw.split('@')[0] : raw || 'Player One';
+            state.user = {
+              name: handle.charAt(0).toUpperCase() + handle.slice(1),
+            };
+            document.getElementById('openLoginBtn').textContent = `${state.user.name}`;
+            document.getElementById('profileDot').classList.remove('hidden');
+            closeModal();
+            showToast(`Welcome back, ${state.user.name}! Ready to roll the dice.`);
+          });
+        },
+      });
+    }
+
+    function openProfileModal() {
+      const displayName = state.user ? state.user.name : 'Guest Meeple';
+      openModal({
+        eyebrow: 'PLAYER CARD',
+        title: displayName,
+        contentHtml: `
+          <div class="space-y-5">
+            <div class="grid grid-cols-3 gap-3 text-center">
+              <div class="p-4 rounded-lg bg-tealDark border border-white/10">
+                <p class="text-[11px] uppercase tracking-wider text-white/50">Plays Logged</p>
+                <p class="font-anton text-3xl text-creamHero mt-1">${state.loggedPlays}</p>
+              </div>
+              <div class="p-4 rounded-lg bg-tealDark border border-white/10">
+                <p class="text-[11px] uppercase tracking-wider text-white/50">Club XP</p>
+                <p class="font-anton text-3xl text-goldAccent mt-1">${state.xp}</p>
+              </div>
+              <div class="p-4 rounded-lg bg-tealDark border border-white/10">
+                <p class="text-[11px] uppercase tracking-wider text-white/50">Rank</p>
+                <p class="font-anton text-2xl text-diceGreen mt-1.5">STRATEGIST</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+              <p class="text-xs text-white/60">Favorite Genres: Tile Placement, Worker Placement</p>
+              ${
+                state.user
+                  ? `<button id="logoutBtn" type="button" class="px-4 py-2 rounded bg-white/10 hover:bg-red-500/20 border border-white/15 hover:border-red-400/50 text-xs font-bold uppercase tracking-wider text-white transition-colors">Sign Out</button>`
+                  : `<button id="switchToLoginBtn" type="button" class="px-4 py-2 rounded bg-goldAccent text-tealDeep text-xs font-extrabold uppercase tracking-wider">Login</button>`
+              }
+            </div>
+          </div>
+        `,
+        onMount: () => {
+          const logoutBtn = document.getElementById('logoutBtn');
+          if (logoutBtn) {
+            logoutBtn.addEventListener('click', () => {
+              state.user = null;
+              document.getElementById('openLoginBtn').textContent = 'LOGIN';
+              document.getElementById('profileDot').classList.add('hidden');
+              closeModal();
+              showToast('Signed out of Thane Board Game Club.');
+            });
+          }
+          const switchBtn = document.getElementById('switchToLoginBtn');
+          if (switchBtn) {
+            switchBtn.addEventListener('click', openLoginModal);
+          }
+        },
+      });
+    }
+
+    /*************************************************************************
+     * 7. WIRE UP BUTTONS & INITIALIZE
+     *************************************************************************/
+    document.getElementById('browseGamesBtn').addEventListener('click', () => openBrowseGamesModal('ALL'));
+    document.getElementById('browseEventsBtn').addEventListener('click', openEventsModal);
+    document.getElementById('openSearchBtn').addEventListener('click', openSearchModal);
+    document.getElementById('openLoginBtn').addEventListener('click', openLoginModal);
+    document.getElementById('openProfileBtn').addEventListener('click', () => {
+      if (state.user) openProfileModal();
+      else openLoginModal();
+    });
+    document.getElementById('logoHomeBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.activeHeroIndex = 3; // Reset focus to Azul
+      updateFanPositions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Boot showcase & marquee
+    initFanCards();
+    initMarquee();
+  </script>
+</body>
+</html>
